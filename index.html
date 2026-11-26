@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Les murs respirent — une hallucination en dix mouvements</title>
+  <meta name="description" content="Une œuvre audiovisuelle générative en WebGL : un voyage psychédélique en dix mouvements, de l’ingestion à l’intégration. À vivre au casque.">
+  <meta name="theme-color" content="#050307">
+  <meta name="color-scheme" content="dark">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="fr_FR">
+  <meta property="og:title" content="Les murs respirent">
+  <meta property="og:description" content="Une hallucination en dix mouvements — GLSL, Web Audio, et un mur qui respire.">
+  <meta property="og:url" content="https://djangomagicdev.github.io/trippingballs/">
+  <meta property="og:image" content="https://djangomagicdev.github.io/trippingballs/assets/og.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght,SOFT,WONK@0,9..144,100..900,0..100,0..1;1,9..144,100..900,0..100,0..1&amp;family=Space+Mono:ital,wght@0,400;0,700;1,400&amp;display=swap">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <canvas id="gl" aria-hidden="true"></canvas>
+
+  <!-- the "melting" filter applied to the inner voice -->
+  <svg class="defs" width="0" height="0" aria-hidden="true" focusable="false">
+    <filter id="melt" x="-15%" y="-35%" width="130%" height="170%" color-interpolation-filters="sRGB">
+      <feTurbulence id="melt-turb" type="fractalNoise" baseFrequency="0.006 0.018" numOctaves="2" seed="11" result="noise"/>
+      <feDisplacementMap id="melt-disp" in="SourceGraphic" in2="noise" scale="0" xChannelSelector="R" yChannelSelector="G"/>
+    </filter>
+  </svg>
+
+  <!-- ─────────────────────────── seuil ─────────────────────────── -->
+  <main id="intro">
+    <div class="intro-inner">
+      <p class="kicker">une œuvre à vivre au casque</p>
+      <h1 class="title"><span class="t1">Les murs</span><span class="t2">respirent</span></h1>
+      <p class="subtitle">une hallucination en dix mouvements</p>
+
+      <p class="choose">choisis ta porte</p>
+      <div class="doors">
+        <button class="door" type="button" data-door="0">
+          <svg viewBox="0 0 140 160" aria-hidden="true">
+            <defs>
+              <radialGradient id="cap-g" cx="50%" cy="22%" r="80%">
+                <stop offset="0" stop-color="#f7d996"/>
+                <stop offset=".5" stop-color="#cf8f47"/>
+                <stop offset="1" stop-color="#6a3520"/>
+              </radialGradient>
+              <linearGradient id="stem-g" x1="0" x2="1">
+                <stop offset="0" stop-color="#cfc2aa"/>
+                <stop offset=".45" stop-color="#fbf6ec"/>
+                <stop offset="1" stop-color="#bfae92"/>
+              </linearGradient>
+            </defs>
+            <path d="M61 76 C60 100 57 126 51 152 L89 152 C83 126 80 100 79 76 Z" fill="url(#stem-g)"/>
+            <path d="M57 93 C64 99 76 99 83 93 C81 101 59 101 57 93 Z" fill="#3a2838" opacity=".5"/>
+            <path d="M53 146 C58 141 63 147 68 142 M74 148 C78 144 82 148 86 145" stroke="#5a78e0" stroke-width="2" fill="none" stroke-linecap="round" opacity=".55"/>
+            <path d="M21 73 C42 85 98 85 119 73 C98 80 42 80 21 73 Z" fill="#45282a"/>
+            <path d="M15 73 C13 39 42 13 70 13 C98 13 127 39 125 73 C104 82 36 82 15 73 Z" fill="url(#cap-g)"/>
+            <ellipse cx="70" cy="22" rx="12" ry="6" fill="#ffecbe" opacity=".6"/>
+            <path d="M33 52 C40 40 50 32 60 28" stroke="#fff3d6" stroke-width="2.2" fill="none" stroke-linecap="round" opacity=".35"/>
+          </svg>
+          <span class="door-name">Psilocybe</span>
+          <span class="door-kw">terre · lenteur · mycélium</span>
+        </button>
+
+        <button class="door" type="button" data-door="1">
+          <svg viewBox="0 0 140 140" aria-hidden="true">
+            <defs>
+              <radialGradient id="sun-g" cx="50%" cy="50%" r="55%">
+                <stop offset="0" stop-color="#fff7a8"/>
+                <stop offset=".28" stop-color="#ff9a1f"/>
+                <stop offset=".55" stop-color="#ff2bb8"/>
+                <stop offset=".8" stop-color="#5b2bd9"/>
+                <stop offset="1" stop-color="#1b1a6e"/>
+              </radialGradient>
+              <clipPath id="sheet-c"><rect x="20" y="20" width="100" height="100" rx="3"/></clipPath>
+            </defs>
+            <g transform="rotate(-8 70 70)">
+              <rect x="20" y="20" width="100" height="100" rx="3" fill="#f2ecdf"/>
+              <g clip-path="url(#sheet-c)">
+                <circle cx="70" cy="70" r="72" fill="url(#sun-g)"/>
+                <g stroke="#fff" stroke-opacity=".28" stroke-width="3">
+                  <path d="M70 70 L70 0 M70 70 L120 20 M70 70 L140 70 M70 70 L120 120 M70 70 L70 140 M70 70 L20 120 M70 70 L0 70 M70 70 L20 20"/>
+                </g>
+                <circle cx="70" cy="70" r="30" fill="none" stroke="#fff" stroke-opacity=".35" stroke-width="1.5"/>
+                <path d="M42 70 Q70 47 98 70 Q70 93 42 70 Z" fill="#f2ecdf"/>
+                <circle cx="70" cy="70" r="11.5" fill="#2448ff"/>
+                <circle cx="70" cy="70" r="5" fill="#0b0712"/>
+                <circle cx="66.5" cy="66.5" r="2" fill="#fff"/>
+              </g>
+              <g stroke="#0b0712" stroke-opacity=".32" stroke-width="1" stroke-dasharray="2 3">
+                <path d="M45 20 V120 M70 20 V120 M95 20 V120 M20 45 H120 M20 70 H120 M20 95 H120"/>
+              </g>
+            </g>
+          </svg>
+          <span class="door-name">LSD-25</span>
+          <span class="door-kw">lumière · géométrie · électricité</span>
+        </button>
+      </div>
+
+      <p class="notes"><span>casque recommandé</span><span>plein écran&nbsp;: touche F</span><span>le temps se déroule seul — ou au défilement</span></p>
+      <p class="warning" role="note">Contient des effets visuels intenses et des motifs en mouvement. Déconseillé aux personnes photosensibles ou épileptiques.</p>
+      <p class="nogl" hidden>Ton navigateur ne parle pas WebGL&nbsp;2. Essaie une version récente de Firefox, Chrome ou Safari.</p>
+      <p class="legal">Œuvre de fiction. Aucune substance n’est nécessaire pour la vivre — ni recommandée.</p>
+    </div>
+  </main>
+
+  <!-- ─────────────────────────── voyage ─────────────────────────── -->
+  <div id="voice" aria-live="polite"></div>
+
+  <header class="hud hud-tl">
+    <div id="clock">T+00:00</div>
+    <div class="sub"><span id="door-label">—</span><span class="sub-x"> · journal d’observation</span></div>
+  </header>
+  <div class="hud hud-tr" id="chapter"></div>
+  <div class="hud hud-bl" id="log" aria-hidden="true"><span class="txt"></span><span class="caret"></span></div>
+
+  <nav id="timeline" aria-label="Mouvements"><div class="rail"></div><div id="marker"></div></nav>
+
+  <div class="ctrl">
+    <button id="btn-sound" type="button" aria-label="Couper le son" title="Son (M)">
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M4 9.5h3.5L12 6v12l-4.5-3.5H4z"/>
+        <path class="on" d="M15.5 9.2a4 4 0 0 1 0 5.6M18.2 6.6a7.6 7.6 0 0 1 0 10.8"/>
+        <path class="off" d="M16 9.5l5 5M21 9.5l-5 5"/>
+      </svg>
+    </button>
+    <button id="btn-fs" type="button" aria-label="Plein écran" title="Plein écran (F)">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>
+    </button>
+  </div>
+
+  <div id="hint" aria-hidden="true"><span class="drip"></span><span class="hint-txt"></span></div>
+
+  <section id="end" aria-hidden="true">
+    <div class="card">
+      <p class="end-kicker">fin des observations</p>
+      <h2 class="end-title">Les murs respirent</h2>
+      <p class="end-text">Le monde n’a pas changé.<br>Seulement la façon dont il te regarde.</p>
+      <div class="end-actions">
+        <button type="button" id="btn-again" class="primary">Refaire le voyage</button>
+        <button type="button" id="btn-other">Prendre l’autre porte</button>
+      </div>
+      <p class="end-note">Set &amp; setting. Prends soin de toi, et des tiens.</p>
+      <p class="end-small">Œuvre de fiction faite de GLSL, de Web Audio et d’un peu de magie — sans aucune substance. Rien ici n’incite à consommer quoi que ce soit. Besoin d’en parler&#8239;? <a href="https://www.drogues-info-service.fr/" target="_blank" rel="noopener">Drogues Info Service</a>, 0&nbsp;800&nbsp;23&nbsp;13&nbsp;13 — gratuit et anonyme.</p>
+    </div>
+  </section>
+
+  <div id="lost" hidden>
+    <p>La perception s’est rompue — le contexte graphique a été perdu.</p>
+    <button type="button" onclick="location.reload()">Recharger</button>
+  </div>
+
+  <div id="cursor" aria-hidden="true"></div>
+  <pre id="err" hidden></pre>
+
+  <noscript><div class="noscript">Cette œuvre a besoin de JavaScript pour respirer.</div></noscript>
+
+  <script src="js/story.js"></script>
+  <script src="js/shaders.js"></script>
+  <script src="js/gl.js"></script>
+  <script src="js/physarum.js"></script>
+  <script src="js/audio.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>
